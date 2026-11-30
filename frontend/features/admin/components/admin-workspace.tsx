@@ -4,12 +4,16 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
 import { Card } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
+import { KuriBanner } from "@/components/ui/kuri-banner";
 import { ErrorState } from "@/components/ui/error-state";
 import { LoadingRegion, Skeleton } from "@/components/ui/skeleton";
-import { formatDateTime } from "@/lib/format";
-import { BrandHeader, LogoutLink } from "@/components/common/brand-header";
+import { formatDateTime, formatLongDate } from "@/lib/format";
+import { BrandHeader } from "@/components/common/brand-header";
+import { HeaderMenu } from "@/components/common/header-menu";
+import { MOCK_NOW_ISO } from "@/lib/mock/fixtures";
 import { useMockNow } from "@/lib/mock/use-mock-now";
 import { useSimulatedLoad } from "@/lib/mock/use-simulated-load";
+import { mockAdminKuriTips } from "../data/mock";
 import { byUrgency, rentalStatus, stockStatus } from "../status";
 import type { AdminView, Branch, FleetBattery, Rental, RentalTab, RentDuration, RentInput } from "../types";
 import { normalizePhone } from "../validation";
@@ -107,9 +111,17 @@ export function AdminWorkspace({ adminName, initialRentals, fleet, branches, dur
   const openRentForm = (batteryId: string | null = null) => setRentForm({ open: true, batteryId });
   const header =
     view === "home" ? (
-      <BrandHeader eyebrow="Good morning," title={adminName} tall actions={<LogoutLink />} />
+      <BrandHeader
+        eyebrow={formatLongDate(MOCK_NOW_ISO)}
+        title={
+          <>
+            <span className="font-normal">Good morning,</span> {adminName}
+          </>
+        }
+        actions={<HeaderMenu name={adminName} role="Rental admin" />}
+      />
     ) : (
-      <BrandHeader title={VIEW_TITLE[view]} actions={<LogoutLink />} />
+      <BrandHeader title={VIEW_TITLE[view]} actions={<HeaderMenu name={adminName} role="Rental admin" />} />
     );
 
   if (state.status === "loading") return <AdminWorkspaceSkeleton header={header} />;
@@ -130,7 +142,16 @@ export function AdminWorkspace({ adminName, initialRentals, fleet, branches, dur
   return (
     <>
       {header}
-      <div className="flex flex-col gap-4 px-4 pt-4 pb-[calc(6rem+env(safe-area-inset-bottom))]">
+      {view === "home" && state.status === "ready" && (
+        <KuriBanner
+          move="idle"
+          charge={100}
+          tip={adminTip(lateCount, dueSoonCount, readyBatteries.length)}
+          urgent={lateCount > 0 || dueSoonCount > 0}
+          insights={mockAdminKuriTips}
+        />
+      )}
+      <div className="flex flex-col gap-4 px-4 pt-6 pb-[calc(7rem+env(safe-area-inset-bottom))]">
         {state.status === "error" ? (
           <Card>
             <ErrorState message={state.message} onRetry={retry} />
@@ -148,14 +169,14 @@ export function AdminWorkspace({ adminName, initialRentals, fleet, branches, dur
           />
         ) : view === "rentals" ? (
           <Card aria-label="Rentals" className="flex flex-col gap-3">
-            <div role="group" aria-label="Show" className="grid grid-cols-2 gap-1 rounded-md bg-surface-muted p-1">
+            <div role="group" aria-label="Show" className="grid grid-cols-2 gap-1 rounded-full bg-surface-muted p-1">
               {(["out", "returned"] as const).map((option) => (
                 <button
                   key={option}
                   type="button"
                   aria-pressed={tab === option}
                   onClick={() => updateParams({ tab: option === "out" ? null : option })}
-                  className={`min-h-12 rounded-sm px-2 text-base font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus ${tab === option ? "bg-surface text-ink shadow-card" : "text-ink-muted"}`}
+                  className={`min-h-12 rounded-full px-2 transition-colors duration-150 text-base font-semibold ${tab === option ? "bg-surface text-ink shadow-card" : "text-ink-muted"}`}
                 >
                   {TAB_LABEL[option]} ({(option === "out" ? out : returned).length})
                 </button>
@@ -192,7 +213,7 @@ export function AdminWorkspace({ adminName, initialRentals, fleet, branches, dur
       </div>
 
       {/* Live region stays mounted so screen readers hear each new notice. */}
-      <div className="pointer-events-none fixed inset-x-0 bottom-[calc(5.5rem+env(safe-area-inset-bottom))] z-40 px-4">
+      <div className="pointer-events-none fixed inset-x-0 bottom-[calc(6.5rem+env(safe-area-inset-bottom))] z-40 px-4">
         <p
           role="status"
           aria-live="polite"
@@ -221,6 +242,13 @@ export function AdminWorkspace({ adminName, initialRentals, fleet, branches, dur
       />
     </>
   );
+}
+
+/** Kuri's line on the admin home: the most pressing thing first. */
+function adminTip(late: number, dueSoon: number, ready: number): string {
+  if (late > 0) return `${late} ${late === 1 ? "rider is" : "riders are"} late. Call them first.`;
+  if (dueSoon > 0) return `${dueSoon} ${dueSoon === 1 ? "battery is" : "batteries are"} due back soon. Keep a slot free.`;
+  return `Everyone is on time. ${ready} ${ready === 1 ? "battery is" : "batteries are"} ready to rent.`;
 }
 
 export function AdminWorkspaceSkeleton({ header }: { header?: ReactNode }) {

@@ -62,7 +62,6 @@ export function LoginForm({ demoAccounts }: LoginFormProps) {
 
   return (
     <form ref={formRef} noValidate onSubmit={handleSubmit} className="flex flex-col gap-4">
-      <DemoCredentials accounts={demoAccounts} onUse={fillDemo} />
       {state.status === "error" && <FormError message={state.message} />}
       <TextField
         label="Email"
@@ -88,6 +87,7 @@ export function LoginForm({ demoAccounts }: LoginFormProps) {
       <Button type="submit" loading={busy} className="w-full">
         {state.status === "success" ? "Opening dashboard…" : busy ? "Logging in…" : "Log in"}
       </Button>
+      <DemoCredentials accounts={demoAccounts} onUse={fillDemo} />
     </form>
   );
 }

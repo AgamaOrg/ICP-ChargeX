@@ -51,7 +51,7 @@ Route choices are proposals until the first route is created; update `architectu
 These are prerequisites, not deliverables. Keep them minimal — build only what the next item needs.
 
 - [x] App shell: root layout metadata, `components/common/page-header.tsx`, `components/common/bottom-nav.tsx`, `components/common/app-shell.tsx` (route group `app/(app)/`).
-- [x] Token contract in `app/globals.css` with the approved brand palette (`design.md` §4.3), plus the logo component and assets (`components/common/logo.tsx`, `public/brand/`).
+- [x] Token contract in `app/globals.css` with the approved brand palette (`design.md` §4.3), plus the logo component (`components/common/logo.tsx`, inline SVG) and browser icons (`app/icon.svg`, `app/apple-icon.png`). Green palette and new logo, 2026-11-30.
 - [x] Mock login and sign-up (`features/auth/`, `/login`, `/signup`). Demo only: hardcoded credentials, no session.
 - [x] Primitives as used: `Button`, `Card`, `StatusPill`, `BatteryMeter`, `ListRow`, `Sheet`, `Skeleton`, `EmptyState`, plus `ErrorState`, `Stepper`, `TextField`, inline SVG icons (`components/ui/icons.tsx`).
 - [x] Shared mock fixtures for batteries and leases (`lib/mock/fixtures.ts`, with a fixed `MOCK_NOW` for deterministic first paint).
@@ -68,7 +68,7 @@ Outcome: one screen that answers "what is my battery doing, what do I owe, and w
 
 ## 1.1 Real-time battery status `[~]`
 
-**Files:** `features/dashboard/components/battery-status-card.tsx`, `features/dashboard/hooks/use-battery-status.ts`
+**Files:** `features/dashboard/components/battery-status-card.tsx`, `features/dashboard/hooks/use-battery-status.ts`, `features/dashboard/context/battery-context.tsx`
 
 **Goal:** show the current charge, status, and health of the battery the user cares about, updating without a reload.
 
@@ -79,7 +79,7 @@ Outcome: one screen that answers "what is my battery doing, what do I owe, and w
 - "Updated just now" relative timestamp.
 - Estimated time to full (charging) or time remaining (in use).
 
-**Mock data:** `mockBatteries[0]` plus a `simulateTick()` that moves charge by ±0.1–0.5% and flips to `fault` rarely.
+**Mock data:** `mockBatteries[0]`. It starts idle and never changes on its own (owner request, 2026-11-30): a temporary **Start charging** / **Stop charging** button toggles charging; while on, `chargeTick()` adds 1% a second until 100%, then Idle. No change on a fault. Marked `shortcut:`; remove when real telemetry lands.
 
 **States:**
 - Loading: skeleton matching the card's final height.
@@ -88,7 +88,7 @@ Outcome: one screen that answers "what is my battery doing, what do I owe, and w
 - Ready: live values.
 
 **Done when:**
-- The interval is created and cleared correctly; no updates after unmount.
+- No timer drives the charge (2026-11-30); the temporary Charge button is the only thing that changes it.
 - Initial render is deterministic (no `Math.random()` in the first paint) so hydration stays clean.
 - Charge is clamped to 0–100 and announced accessibly (`role="meter"` or an equivalent labelled element).
 - Values are readable at 360px and do not reflow as they change.
@@ -199,6 +199,26 @@ Outcome: one screen that answers "what is my battery doing, what do I owe, and w
 - Timestamps are relative and update sensibly ("just now" → "2h ago").
 
 **Depends on:** tokens, `Sheet` or route, `ListRow`, `StatusPill`.
+
+---
+
+## 1.6 Kuri mascot card `[x]`
+
+**Files:** `components/ui/kuri-banner.tsx`, `components/ui/kuri-sprite.ts`, `features/dashboard/components/live-battery.tsx`
+
+**Goal:** a friendly first line under the greeting: Kuri, the pixel battery mascot, plus one plain tip about the rider's battery.
+
+**Done when:**
+- Move and body colour follow the battery: charging → charging move; 20% or less, or a fault → low battery move in amber; otherwise a wave, then idle in green.
+- The tip text carries the meaning; the sprite is decorative (`aria-hidden`).
+- Under `prefers-reduced-motion` Kuri holds one still frame.
+- Colours come from token classes only (design.md §8.1).
+
+**Known limit (fixed 2026-11-30):** Kuri used to read only the starting mock battery; it now shares the card's state through `BatteryProvider`.
+
+**Layout pass (2026-11-29):** Kuri is now a full-width teal banner with a speech card (`design.md` §8.1). The rider home also gained a charge pill in the header, the energy card pair (`energy-cards.tsx`, kWh, `?demo=` states), a "Bring back in" countdown and the grouped "Upcoming" card (`active-leases-list.tsx`). Same manual 360px + keyboard check as 1.1–1.5 still applies.
+
+**Bubble pass (2026-11-30):** the band is deep green; Kuri sits inside it, centred with a floating speech bubble whose tail points at him (rider and admin home).
 
 ---
 
@@ -361,6 +381,8 @@ Route: `/admin` (the admin demo login lands here)
 **UI (phone-width, wallet-style layout — see `design.md` §8.8):** bottom nav Home · Rentals · raised **Rent out** · Batteries · Map; **Rent out a battery** form (rider name, PH mobile number, ready battery, 1 hour / 1 day / 1 week, cost); "Who has a battery" with Out now / Returned, late first; a rental sheet with phone, battery, kiosk, times, cost, **Mark as returned** and **Call**; "Available batteries" by branch as a list (each ready battery has **Rent out**, which pre-fills the form) or a mapcn map with one pin per branch showing its ready count (0 ready highlighted).
 
 **States:** loading skeleton, empty per list, error + retry (`?demo=`), ready, returned notice.
+
+**Layout pass (2026-11-29):** the Kuri banner (`components/ui/kuri-banner.tsx`) sits under the greeting with a tip from the late / due-soon / ready counts; home is a stat pair row (Out now | Ready), a tinted highlight card for the most urgent rental, and a grouped "Needs attention" card (Late / Due soon, cost on the right) (`design.md` §6, §8.8).
 
 **Done when:** late is shown in text and colour; renting out and marking returned update the tiles, list, and branch counts together; form errors are announced and focus the first invalid field; the map is never the only way to see a branch; keyboard + 360px checks pass.
 

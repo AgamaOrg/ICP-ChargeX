@@ -2,12 +2,14 @@
 
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { buttonClass } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { ErrorState } from "@/components/ui/error-state";
 import { LoadingRegion, Skeleton } from "@/components/ui/skeleton";
+import { STATUS_TINT } from "@/components/ui/status-pill";
 import { useMockNow } from "@/lib/mock/use-mock-now";
 import { useSimulatedLoad } from "@/lib/mock/use-simulated-load";
-import { byLeaseUrgency } from "@/lib/status";
+import { byLeaseUrgency, LEASE_STATUS_PILL } from "@/lib/status";
 import type { Lease } from "@/lib/types/lease";
 import { useLeases } from "../../hooks/use-leases";
 import type { DurationOption, LeaseTab } from "../../types";
@@ -78,7 +80,7 @@ export function LeasePanel({ extendOptions, issueTypes }: LeasePanelProps) {
         action={
           <Link
             href="/leases"
-            className="inline-flex h-12 items-center rounded-md border border-line px-4 text-base font-semibold text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+            className={buttonClass("secondary")}
           >
             See my leases
           </Link>
@@ -99,7 +101,7 @@ export function LeasePanel({ extendOptions, issueTypes }: LeasePanelProps) {
   return (
     <div className="flex flex-col gap-4">
       <LeaseTabs tabs={tabs} value={tab} onChange={(next) => updateParams({ tab: next === "current" ? null : next })} />
-      <div role="tabpanel" id={panelId(tab)} aria-labelledby={tabId(tab)} tabIndex={0} className="rounded-lg bg-surface p-2 shadow-card focus-visible:outline-2 focus-visible:outline-focus">
+      <div role="tabpanel" id={panelId(tab)} aria-labelledby={tabId(tab)} tabIndex={0} className="rounded-lg bg-surface p-2 shadow-card">
         {rows.length === 0 ? (
           <EmptyState
             title={EMPTY_COPY[tab].title}
@@ -108,7 +110,7 @@ export function LeasePanel({ extendOptions, issueTypes }: LeasePanelProps) {
               tab === "current" ? (
                 <Link
                   href="/batteries"
-                  className="inline-flex h-12 items-center rounded-md border border-line px-4 text-base font-semibold text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+                  className={buttonClass("secondary")}
                 >
                   Find a battery
                 </Link>
@@ -116,9 +118,9 @@ export function LeasePanel({ extendOptions, issueTypes }: LeasePanelProps) {
             }
           />
         ) : (
-          <ul>
+          <ul className="flex flex-col gap-1">
             {rows.map((lease) => (
-              <li key={lease.id}>
+              <li key={lease.id} className={STATUS_TINT[LEASE_STATUS_PILL[lease.status].tone]}>
                 <LeaseRow lease={lease} nowMs={now} onOpen={(id) => updateParams({ lease: id })} />
               </li>
             ))}

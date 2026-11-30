@@ -77,14 +77,14 @@ export function BatteryFinder({ batteries, defaultRadiusKm, wideRadiusKm, fallba
     <div className="flex flex-col gap-4 px-4 pb-6">
       <LocationStatus permission={permission} fallbackLabel={fallbackLocationLabel} onRequest={requestLocation} />
 
-      <div role="group" aria-label="View" className="grid grid-cols-2 gap-1 rounded-md bg-surface-muted p-1">
+      <div role="group" aria-label="View" className="grid grid-cols-2 gap-1 rounded-full bg-surface-muted p-1">
         {(["list", "map"] as const).map((option) => (
           <button
             key={option}
             type="button"
             aria-pressed={view === option}
             onClick={() => updateParams({ view: option === "list" ? null : option })}
-            className={`flex min-h-12 items-center justify-center gap-2 rounded-sm text-base font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus ${view === option ? "bg-surface text-ink shadow-card" : "text-ink-muted"}`}
+            className={`flex min-h-12 items-center justify-center gap-2 rounded-full transition-colors duration-150 text-base font-medium ${view === option ? "bg-surface text-ink shadow-card" : "text-ink-muted"}`}
           >
             {option === "list" ? <ListIcon /> : <MapIcon />}
             {option === "list" ? "List" : "Map"}
@@ -138,7 +138,7 @@ export function BatteryFinder({ batteries, defaultRadiusKm, wideRadiusKm, fallba
       </p>
 
       {selected && state.status === "ready" && (
-        <div className="sticky bottom-[calc(5rem+env(safe-area-inset-bottom))] z-20">
+        <div className="sticky bottom-[calc(6rem+env(safe-area-inset-bottom))] z-20">
           <SelectedBatteryCard battery={selected} onViewDetails={() => updateParams({ sheet: "details" })} />
         </div>
       )}

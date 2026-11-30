@@ -30,3 +30,11 @@ export type QuickActionsContext = {
   activeLease: { id: string; batteryLabel: string; kioskName: string } | null;
   overdueLeaseId: string | null;
 };
+
+export type EnergyPeriod = "day" | "week" | "month";
+
+/** Energy the rider's battery used and took in. Mock shape: no telemetry contract exists yet. */
+export type EnergyUsage = {
+  last7Days: { dateIso: string; usedKwh: number }[];
+  totals: Record<EnergyPeriod, { usedKwh: number; chargedKwh: number }>;
+};

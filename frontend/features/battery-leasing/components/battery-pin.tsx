@@ -25,7 +25,7 @@ export function BatteryPin({ battery, selected, onSelect }: BatteryPinProps) {
       onClick={() => onSelect(battery.id)}
       aria-pressed={selected}
       aria-label={`${battery.label}, ${availability}, ${formatDistance(battery.distanceKm)} away`}
-      className={`relative flex size-11 items-center justify-center rounded-full bg-surface shadow-card focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus ${selected ? "ring-2 ring-primary" : ""}`}
+      className={`relative flex size-11 items-center justify-center rounded-full bg-surface shadow-card ${selected ? "ring-2 ring-primary" : ""}`}
     >
       <MapPinIcon className={`size-6 ${PIN_COLOR[battery.availability]} ${selected ? "fill-primary-soft" : ""}`} />
       {selected && (

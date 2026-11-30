@@ -6,6 +6,9 @@ const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
   reactCompiler: true,
+  experimental: {
+    agentUpgrade: "security",
+  },
   turbopack: {
     // Pin the app root to this folder. Without it Turbopack walks up, picks the
     // repo-root package-lock.json, and resolves modules from the wrong root.

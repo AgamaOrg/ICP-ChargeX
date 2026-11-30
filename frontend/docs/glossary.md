@@ -72,6 +72,11 @@ The Raspberry Pi station where a user picks up or returns a battery.
 Peer-to-peer exchange of excess battery energy between users.
 **Frontend relevance:** the dashboard summary is read-only for now; trading screens are out of the current roadmap scope.
 
+### Kuri
+ChargeX's pixel battery mascot. Shows in a green banner with one tip on the rider home (move and colour follow the rider's battery) and the admin home (tip from the rental data).
+**UI label:** "Kuri"
+**Frontend relevance:** `components/ui/kuri-banner.tsx`, `components/ui/kuri-sprite.ts`; rules in `design.md` §8.1.
+
 ### Predictive maintenance
 AI-driven estimates of battery degradation or failure, produced by a canister.
 **Frontend relevance:** surfaces as insights and alerts, always with a confidence or "estimate" label.

@@ -18,6 +18,12 @@ const dateTime = new Intl.DateTimeFormat(LOCALE, {
   timeZone: TIME_ZONE,
 });
 const weekday = new Intl.DateTimeFormat(LOCALE, { weekday: "short", timeZone: TIME_ZONE });
+const longDate = new Intl.DateTimeFormat(LOCALE, {
+  weekday: "long",
+  month: "long",
+  day: "numeric",
+  timeZone: TIME_ZONE,
+});
 const relative = new Intl.RelativeTimeFormat("en", { numeric: "auto" });
 
 export const clampPercent = (value: number) => Math.min(100, Math.max(0, value));
@@ -37,6 +43,9 @@ export const formatEnergy = (kwh: number) => `${kilowattHours.format(kwh)} kWh`;
 export const formatDateTime = (iso: string) => dateTime.format(new Date(iso));
 
 export const formatWeekday = (iso: string) => weekday.format(new Date(iso));
+
+/** "Wednesday, October 28". */
+export const formatLongDate = (iso: string) => longDate.format(new Date(iso));
 
 /** "just now", "in 2 days", "12 hours ago". */
 export function formatRelative(iso: string, nowMs: number): string {

@@ -10,7 +10,7 @@
 
 | Layer | Choice | Version | Notes |
 | --- | --- | --- | --- |
-| Framework | Next.js App Router | 16.4.3 | Not the Next.js from older training data — read `node_modules/next/dist/docs/` before using unfamiliar APIs |
+| Framework | Next.js App Router | 16.4.6 | Not the Next.js from older training data — read `node_modules/next/dist/docs/` before using unfamiliar APIs |
 | UI runtime | React | 19.3.0 | React Compiler enabled |
 | Language | TypeScript | 5.x, `strict: true` | No `any`, no `@ts-ignore` |
 | Styling | Tailwind CSS | 4.x | CSS-first config via `@theme inline`; loaded through `@tailwindcss/turbopack` |
@@ -98,14 +98,18 @@ dashboard/
 ├── dashboard.tsx              # Root: <section> layout + composition, default export
 ├── components/
 │   ├── battery-status-card.tsx
-│   ├── active-leases-list.tsx
+│   ├── live-battery.tsx        # Kuri's move and tip (client)
+│   ├── energy-cards.tsx        # Last 7 days bars + Day/Week/Month totals (client)
+│   ├── active-leases-list.tsx  # "Bring back in" countdown + grouped Upcoming card
 │   ├── trading-summary.tsx
 │   ├── quick-actions.tsx
 │   └── notification-center.tsx
 ├── data/
 │   └── mock.ts                # mockBatteries, mockLeases, mockNotifications
+├── context/
+│   └── battery-context.tsx    # One battery state for pill, Kuri, and card (client)
 ├── hooks/
-│   └── use-battery-status.ts  # Simulated live status (client)
+│   └── use-battery-status.ts  # Mock battery state + temporary manual charge (client)
 └── types.ts                   # Battery, Lease, Notification, ...
 ```
 
@@ -165,28 +169,17 @@ Rules:
 - Interactive state lives close to the interaction. Do not lift state "just in case".
 - With React Compiler on, do not add `useMemo` / `useCallback` / `React.memo` speculatively.
 
-Pattern for the dashboard's simulated live data:
+Pattern for the dashboard's mock battery: `useBatteryStatus` (in `hooks/`) owns the state, `BatteryProvider` (in `context/`) shares it with the header pill, Kuri, and the My battery card, and the dashboard root wraps its tree in the provider (a client island around server-rendered children).
 
 ```tsx
-// features/dashboard/components/battery-status-card.tsx
+// features/dashboard/context/battery-context.tsx
 "use client";
-
-import { useEffect, useState } from "react";
-import type { BatteryStatus } from "../types";
-
-export function BatteryStatusCard({ initial }: { initial: BatteryStatus }) {
-  const [status, setStatus] = useState(initial);
-
-  useEffect(() => {
-    const id = setInterval(() => setStatus(simulateTick), 5_000);
-    return () => clearInterval(id);
-  }, []);
-
-  // ...
+export function BatteryProvider({ initial, children }: { initial: Battery | null; children: ReactNode }) {
+  return <BatteryContext value={useBatteryStatus(initial)}>{children}</BatteryContext>;
 }
 ```
 
-The timer exists only because the backend is mocked. When real telemetry lands, replace the hook internals — not the components that consume it.
+The battery starts idle and does not change on its own (owner request, 2026-11-30): a temporary **Start charging** / **Stop charging** button calls `toggleCharging()`; while charging, a 1-second interval adds 1% (`chargeTick()`) until 100%. When real telemetry lands, replace the hook internals — not the components that consume it.
 
 ---
 
@@ -196,7 +189,7 @@ Routes are thin. Proposed map (update when a route is actually created):
 
 | Route | Feature | Purpose |
 | --- | --- | --- |
-| `/` | `features/auth` | Landing page: mock email/password login with visible demo logins (Rider, Admin (rental)). A successful login opens `/dashboard` |
+| `/` | `features/auth` | Landing page: mock email/password login with demo login buttons that fill the form (Rider, Rental admin). A successful login opens `/dashboard` |
 | `/dashboard` | `features/dashboard` | Main dashboard (inside the `(app)` shell; Home in the bottom nav) |
 | `/login` | — | Redirects to `/` so old links keep working |
 | `/admin` | `features/admin` | Rental admin dashboard (route group `(admin)`: phone-width column like the rider app, no rider bottom nav). `?view=rentals\|batteries\|map` picks the bottom-nav tab (home by default), `?tab=returned`, `?branch=<A-E>` selects a branch on the map, `?rental=<id>` opens the rental sheet. The admin demo login lands here |
@@ -289,7 +282,7 @@ export type Lease = {
 - Tokens are CSS variables declared in `app/globals.css` and exposed to Tailwind with `@theme inline`.
 - Components use semantic classes (`bg-canvas`, `bg-surface`, `text-ink`, `text-ink-muted`, `border-line`, `bg-primary`), never raw palette values.
 - No hex codes in `.tsx`. No arbitrary values like `bg-[#123456]`.
-- `globals.css` holds the approved brand palette (`design.md` §4.3). Brand accents `brand-green` and `brand-blue` are for fills, gradients, and the logo only.
+- `globals.css` holds the approved brand palette (`design.md` §4.3). Brand accents `brand-green` and `brand-lime` are for fills, gradients, and the logo only.
 - Class ordering: layout → spacing → typography → color → state. Keep it consistent; no formatter enforces it yet.
 - No `cn()` helper exists yet. Add it (with approval) when the second primitive needs conditional classes.
 
@@ -357,10 +350,13 @@ Small, append-only. New decisions need the human's approval.
 | 2026-10-28 | Neutral placeholder token values in `globals.css` | Human-approved so components can use token names before the palette is chosen |
 | 2026-10-28 | Energy trading + battery tracking on `/trading`, with a fourth bottom-nav item | Human-approved scope change; the roadmap previously excluded trading screens. Still mock-only, with URL-held view state |
 | 2026-10-30 | Wallet-style rider home and shared header | Human request ("do the same to the rider dashboard, add logout"). `features/admin/components/admin-header.tsx` → `components/common/brand-header.tsx` (with `LogoutLink`), now used by both home screens. `PageHeader` became the short teal band for inner screens. Rider bottom nav: Home · raised Find battery · My leases |
+| 2026-11-30 | Kuri promoted to `components/ui/` (`kuri-banner.tsx`, `kuri-sprite.ts`); `features/dashboard/components/kuri-card.tsx` deleted; auto-charge tick removed in favour of a temporary Charge button | Owner-approved via coordinator. The admin home shows the Kuri banner too (§3 rule 1: promote on second use). The battery must not charge on its own while mocked |
+| 2026-11-29 | Soft-surface restyle (Tarsi feel) and Next.js 16.4.3 → 16.4.6 security upgrade | Human request via coordinator. Headers move off the teal band onto the canvas (date + greeting), floating pill nav, pill buttons and segmented controls, `STATUS_TINT` row tints. No token values changed. `next.config.ts` gets `experimental.agentUpgrade: "security"`. See `design.md` §3, §5, §6 |
 | 2026-10-30 | Admin rent-out form and branch map; map helpers promoted to shared code | Human request. `features/battery-leasing/data/map-styles.ts` → `lib/map-styles.ts` and `features/battery-leasing/components/map-error-boundary.tsx` → `components/ui/map-error-boundary.tsx`, because the admin map now uses them too (§3 rule 1: promote on second use). New rentals are in-memory only |
 | 2026-10-29 | Rental admin dashboard at `/admin` (`features/admin/`) | Human request: admins need to see who has which battery and when it is due. Own mock data (riders, rentals, fleet); rental status (late / due soon / out / returned) is derived from times, never stored. "Mark as returned" is in-memory only. Not access-controlled, like the rest of the demo |
 | 2026-10-29 | Login is the landing page (`/`); dashboard moves to `/dashboard`; second demo login for a rental admin; Trade paused | Human request. No session is created and nothing is gated: `/dashboard` still opens directly (rules: no fake sessions, no auth-gated layouts). Admins land on the rider dashboard until an admin screen exists (`features/auth/landing.ts`). Trade code is commented out, not deleted, at the owner's request: an exception to `rules.md` §4 "Delete commented-out code", marked `TRADING PAUSED` |
 | 2026-10-29 | Simplify every screen for older riders and tricycle drivers | Human request. Bigger text and buttons (primitives), plain words, two lease tabs, no trading sort, no start-time step, no GPS preview or usage chart, battery list shows only leasable batteries. Clutter labels like "Demo data" removed; the "no money will be taken" note stays on every money action (`rules.md` §4) and on issue reports. `tracking-map.tsx` and `usage-chart.tsx` are now unused, kept until deletion is approved |
 | 2026-10-29 | No on-screen demo or simulation labels on the dashboard (now `/dashboard`) | Human request. Data is still mock and labelled in code comments (allowed by `rules.md` §4). The dashboard must not show a payment as completed, so the "Payment received" notification was replaced. Other screens (payment, leases, trading, batteries, auth) keep their labels |
 | 2026-10-29 | mapcn (MapLibre GL) for the battery map, with Color (CARTO Voyager), Dark (CARTO Dark Matter), and Satellite (Esri World Imagery) basemaps | Human-approved. No API keys. External requests: CARTO and Esri tiles, and MapLibre's worker script from unpkg (mapcn default). `components/ui/map.tsx` is vendored: opted out of React Compiler with `"use no memo"`; shadcn token names are aliased in `globals.css`; `lib/utils.ts` provides its `cn` |
+| 2026-11-30 | Green palette and new logo from the ChargeX logo sheet replace the teal palette and the Figma PNGs | Human request via coordinator. `primary` deep green, `brand-green`, `brand-blue` renamed `brand-lime`, mint, text green; status red/amber kept. `components/common/logo.tsx` is inline SVG (`icon` / `full`); `app/icon.svg` + `app/apple-icon.png` replace `app/favicon.ico`; `public/brand/` removed. See `design.md` §4.3 to §4.5 |
 | 2026-10-29 | Brand palette and logo from the Figma file "chargex" replace the placeholder tokens | Human-approved. Deep teal primary, green and blue teal accents, mint, charcoal, off-white; logo exported to `public/brand/` and served through `components/common/logo.tsx` |

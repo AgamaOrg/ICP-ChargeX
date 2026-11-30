@@ -2,29 +2,29 @@
 
 /*
  * Design tokens — see docs/design.md §4.
- * Brand palette (Figma "chargex"): Deep Teal #0F4C4C, Green #2EAD7F,
- * Blue Teal #5DA9C8, Mint #D6EDE2, Charcoal #2B3640, Off White #F7FAF7.
+ * Brand palette (logo sheet, 2026-11-30): Green #16A34A, Deep green #0F7A3C,
+ * Kuri lime #72DC7C, Mint #EAF8EE, Text green #0B3D22, White.
  * Other neutrals and status colours are derived from it and checked for
  * WCAG AA contrast. Components use the token names, never raw colours.
  */
 :root {
-  --canvas: #f7faf7;
+  --canvas: #f6fbf7;
   --surface: #ffffff;
-  --surface-muted: #eef4f1;
-  --line: #d9e4df;
-  --ink: #2b3640;
-  --ink-muted: #56636d;
+  --surface-muted: #eef5f0;
+  --line: #d3e6d9;
+  --ink: #0b3d22;
+  --ink-muted: #4b6355;
 
-  --primary: #0f4c4c;
+  --primary: #0f7a3c;
   --primary-foreground: #ffffff;
-  --primary-soft: #d6ede2;
+  --primary-soft: #eaf8ee;
 
   /* Brand accents: logo, gradients, charts. Too light for text on white. */
-  --brand-green: #2ead7f;
-  --brand-blue: #5da9c8;
+  --brand-green: #16a34a;
+  --brand-lime: #72dc7c;
 
-  --success: #1a7a57;
-  --success-soft: #ddf2e8;
+  --success: #13703a;
+  --success-soft: #dcf5e3;
   --warning: #9a5b0b;
   --warning-soft: #fdf1dc;
   --danger: #b42318;
@@ -33,7 +33,7 @@
   --info-soft: #e2f0f6;
 
   --focus: #2b7fa3;
-  --overlay: rgb(15 38 41 / 0.55);
+  --overlay: rgb(11 61 34 / 0.55);
 }
 
 @theme inline {
@@ -47,7 +47,7 @@
   --color-primary-foreground: var(--primary-foreground);
   --color-primary-soft: var(--primary-soft);
   --color-brand-green: var(--brand-green);
-  --color-brand-blue: var(--brand-blue);
+  --color-brand-lime: var(--brand-lime);
   --color-success: var(--success);
   --color-success-soft: var(--success-soft);
   --color-warning: var(--warning);
@@ -76,8 +76,8 @@
   --radius-lg: 1rem;
   --radius-xl: 1.5rem;
 
-  --shadow-card: 0 1px 2px rgb(15 76 76 / 0.05), 0 2px 8px rgb(15 76 76 / 0.06);
-  --shadow-sheet: 0 -4px 24px rgb(15 76 76 / 0.12);
+  --shadow-card: 0 1px 2px rgb(11 61 34 / 0.05), 0 2px 8px rgb(11 61 34 / 0.06);
+  --shadow-sheet: 0 -4px 24px rgb(11 61 34 / 0.12);
 
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
@@ -92,6 +92,13 @@ body {
 /* Map styles shipped with mapcn's registry item: popups use our own markup,
    and the attribution chip follows the tokens. */
 @layer base {
+  /* One focus ring for every focusable element (design.md §11). A utility
+     such as focus:outline-none still wins over this base rule. */
+  :focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+  }
+
   .maplibregl-popup-content {
     @apply rounded-none! bg-transparent! p-0! shadow-none!;
   }

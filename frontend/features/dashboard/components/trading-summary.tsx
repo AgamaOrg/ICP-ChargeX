@@ -29,7 +29,7 @@ export function TradingSummary({ summary }: TradingSummaryProps) {
   return (
     <Card aria-labelledby="trading-title">
       <div className="mb-3">
-        <h2 id="trading-title" className="text-base font-semibold text-ink">
+        <h2 id="trading-title" className="text-base font-semibold tracking-tight text-ink">
           Energy trading
         </h2>
       </div>
@@ -90,7 +90,7 @@ function TradingDetails({ summary }: { summary: TradingSummaryData }) {
 
       <Link
         href="/trading?tab=portfolio"
-        className="flex min-h-11 items-center justify-between rounded-md bg-surface-muted px-3 text-sm font-medium text-ink hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+        className="flex min-h-11 items-center justify-between rounded-md bg-surface-muted px-3 text-sm font-medium text-ink hover:opacity-90"
       >
         <span>View trading history</span>
         <ChevronRightIcon className="size-4 text-ink-muted" />

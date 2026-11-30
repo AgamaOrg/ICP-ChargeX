@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState, type ComponentType, type SVGProps } from "react";
-import { Button } from "@/components/ui/button";
+import { Button, buttonClass } from "@/components/ui/button";
 import { MapIcon, MapPinIcon, ReturnIcon, WalletIcon } from "@/components/ui/icons";
 import { Sheet } from "@/components/ui/sheet";
 import type { QuickActionsContext } from "../types";
@@ -14,8 +14,8 @@ type Action =
 
 // Wallet-style shortcut: a round icon chip above the label (design.md §8.1).
 const TILE =
-  "flex w-full flex-col items-center gap-1.5 rounded-lg py-1 text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus";
-const CHIP = "flex size-12 items-center justify-center rounded-full";
+  "flex w-full flex-col items-center gap-1.5 rounded-lg py-1 text-sm font-medium";
+const CHIP = "flex size-12 items-center justify-center rounded-lg";
 
 export function QuickActions({ trackedBatteryId, activeLease, overdueLeaseId }: QuickActionsContext) {
   const [returnOpen, setReturnOpen] = useState(false);
@@ -42,7 +42,7 @@ export function QuickActions({ trackedBatteryId, activeLease, overdueLeaseId }: 
   ];
 
   return (
-    <section aria-labelledby="quick-actions-title" className="rounded-lg bg-surface p-4 shadow-card">
+    <section aria-labelledby="quick-actions-title" className="rounded-xl bg-surface p-5 shadow-card">
       <h2 id="quick-actions-title" className="sr-only">
         Quick actions
       </h2>
@@ -104,7 +104,7 @@ export function QuickActions({ trackedBatteryId, activeLease, overdueLeaseId }: 
               <Button onClick={() => setReturnOpen(false)}>Got it</Button>
               <Link
                 href={`/leases?lease=${activeLease.id}`}
-                className="inline-flex h-12 items-center justify-center rounded-md text-base font-semibold text-ink hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+                className={buttonClass("ghost")}
               >
                 Manage this lease
               </Link>
