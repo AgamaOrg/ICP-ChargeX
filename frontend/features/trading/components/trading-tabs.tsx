@@ -42,7 +42,7 @@ export function TradingTabs({ value, onChange }: TradingTabsProps) {
   }
 
   return (
-    <div role="tablist" aria-label="Trading views" className="grid grid-cols-3 gap-1 rounded-md bg-surface-muted p-1">
+    <div role="tablist" aria-label="Trading views" className="grid grid-cols-3 gap-1 rounded-full bg-surface-muted p-1">
       {TABS.map((tab, index) => {
         const selected = tab === value;
         return (
@@ -59,7 +59,7 @@ export function TradingTabs({ value, onChange }: TradingTabsProps) {
             tabIndex={selected ? 0 : -1}
             onClick={() => onChange(tab)}
             onKeyDown={(event) => onKeyDown(event, index)}
-            className={`min-h-12 rounded-sm px-2 text-base font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus ${selected ? "bg-surface text-ink shadow-card" : "text-ink-muted"}`}
+            className={`min-h-12 rounded-full px-2 transition-colors duration-150 text-base font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus ${selected ? "bg-surface text-ink shadow-card" : "text-ink-muted"}`}
           >
             {LABEL[tab]}
           </button>

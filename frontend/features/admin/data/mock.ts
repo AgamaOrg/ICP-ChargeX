@@ -147,3 +147,14 @@ export const mockRentDurations: RentDuration[] = [
   { id: "1d", label: "1 day", hours: 24 },
   { id: "1w", label: "1 week", hours: 168 },
 ];
+
+/** shortcut: Kuri's admin tips are a fixed list, swap for real insights once rental data exists. */
+export const mockAdminKuriTips = [
+  "Check returned batteries for damage before you rent them out again.",
+  "Charge batteries above 80% before the morning rush.",
+  "A quick call usually brings a late battery back faster than a fee.",
+  "Keep spare batteries in the shade. Heat shortens their life.",
+  "Riders come back to a kiosk that always has stock.",
+  "Log a fault right away so the next rider gets a good battery.",
+  "I'm 48 by 48 pixels and I never miss a return date.",
+] as const;

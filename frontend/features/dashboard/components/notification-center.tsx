@@ -56,13 +56,13 @@ export function NotificationCenter({ initial, incoming }: NotificationCenterProp
         type="button"
         onClick={() => setOpen(true)}
         aria-label={unread ? `Notifications, ${unread} unread` : "Notifications"}
-        className="relative inline-flex size-11 items-center justify-center rounded-md text-primary-foreground hover:bg-primary-foreground/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-foreground"
+        className="relative inline-flex size-11 items-center justify-center rounded-full bg-surface text-ink shadow-card hover:bg-surface-muted"
       >
         <BellIcon className="size-6" />
         {unread > 0 && (
           <span
             aria-hidden="true"
-            className="absolute top-0.5 right-0.5 flex min-w-5 items-center justify-center rounded-full bg-danger px-1 text-xs font-semibold text-primary-foreground ring-2 ring-primary"
+            className="absolute top-0.5 right-0.5 flex min-w-5 items-center justify-center rounded-full bg-danger px-1 text-xs font-semibold text-primary-foreground ring-2 ring-surface"
           >
             {unread}
           </span>
@@ -130,6 +130,6 @@ export function NotificationCenter({ initial, incoming }: NotificationCenterProp
 }
 
 export function NotificationBellPlaceholder() {
-  // Sits on the teal header band, so a light placeholder instead of the grey skeleton.
-  return <span aria-hidden="true" className="block size-11 rounded-md bg-primary-foreground/10" />;
+  // Same round chip as the bell, so the header does not shift when it loads.
+  return <span aria-hidden="true" className="block size-11 rounded-full bg-surface-muted" />;
 }

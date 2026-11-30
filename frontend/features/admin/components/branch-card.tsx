@@ -22,7 +22,7 @@ export function BranchCard({ stock, onRent }: BranchCardProps) {
   const repair = batteries.filter((b) => b.status === "repair").length;
 
   return (
-    <section aria-label={branch.name} className="flex flex-col gap-3 rounded-lg border border-line p-4">
+    <section aria-label={branch.name} className="flex flex-col gap-3 rounded-xl bg-surface p-5 shadow-card">
       <div>
         <h3 className="text-lg font-semibold text-ink">{branch.name}</h3>
         <p className="text-base text-ink-muted">{branch.address}</p>

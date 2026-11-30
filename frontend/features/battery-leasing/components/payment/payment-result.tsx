@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { buttonClass } from "@/components/ui/button";
 import { formatDateTime, formatMoney } from "@/lib/format";
 import type { Receipt } from "../../types";
 
@@ -39,13 +40,13 @@ export function PaymentResult({ receipt, batteryLabel, kioskName, durationLabel 
 
       <Link
         href={`/leases?lease=${receipt.leaseId}`}
-        className="inline-flex h-14 items-center justify-center rounded-md bg-primary px-4 text-base font-semibold text-primary-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+        className={buttonClass("primary")}
       >
         See my lease
       </Link>
       <Link
         href="/dashboard"
-        className="inline-flex h-12 items-center justify-center rounded-md text-base font-semibold text-ink hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+        className={buttonClass("ghost")}
       >
         Back to home
       </Link>

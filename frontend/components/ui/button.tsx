@@ -9,10 +9,15 @@ type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
 
 const VARIANT_CLASSES: Record<ButtonVariant, string> = {
   primary: "h-14 bg-primary text-primary-foreground hover:opacity-90",
-  secondary: "h-12 border border-line bg-surface text-ink hover:bg-surface-muted",
+  secondary: "h-12 bg-surface-muted text-ink hover:bg-line",
   ghost: "h-12 text-ink hover:bg-surface-muted",
   danger: "h-14 bg-danger text-primary-foreground hover:opacity-90",
 };
+
+/** Button look for a `<Link>` that acts as a button, so both stay in sync. */
+export function buttonClass(variant: ButtonVariant = "primary") {
+  return `inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-5 text-base font-semibold transition duration-150 ease-out active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60 ${VARIANT_CLASSES[variant]}`;
+}
 
 export function Button({
   variant = "primary",
@@ -29,7 +34,7 @@ export function Button({
       type={type}
       disabled={disabled || loading}
       aria-busy={loading || undefined}
-      className={`inline-flex min-h-11 items-center justify-center gap-2 rounded-md px-4 text-base font-semibold transition-opacity duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:cursor-not-allowed disabled:opacity-60 ${VARIANT_CLASSES[variant]} ${className}`}
+      className={`${buttonClass(variant)} ${className}`}
     >
       {loading && (
         <span

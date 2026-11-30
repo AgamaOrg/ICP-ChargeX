@@ -1,5 +1,5 @@
 import { ListRow } from "@/components/ui/list-row";
-import { StatusPill } from "@/components/ui/status-pill";
+import { STATUS_TINT, StatusPill } from "@/components/ui/status-pill";
 import { dueText, RENTAL_PILL, rentalStatus } from "../status";
 import type { Rental } from "../types";
 
@@ -11,12 +11,12 @@ type RentalListProps = {
 
 export function RentalList({ rentals, nowMs, onOpen }: RentalListProps) {
   return (
-    <ul className="flex flex-col divide-y divide-line">
+    <ul className="flex flex-col gap-1">
       {rentals.map((rental) => {
         const status = rentalStatus(rental, nowMs);
         const pill = RENTAL_PILL[status];
         return (
-          <li key={rental.id}>
+          <li key={rental.id} className={STATUS_TINT[pill.tone]}>
             <ListRow
               onClick={() => onOpen(rental.id)}
               title={rental.riderName}

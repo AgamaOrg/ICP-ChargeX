@@ -165,7 +165,7 @@ export function LeaseActions({ lease, nowMs, extendOptions, issueTypes }: LeaseA
                   rows={3}
                   value={issueDetails}
                   onChange={(event) => setIssueDetails(event.target.value)}
-                  className="rounded-sm border border-line bg-surface p-3 text-base text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+                  className="rounded-sm border border-line bg-surface p-3 text-base text-ink"
                 />
               </div>
               {/* Kept: without it the rider would expect someone to follow up. */}

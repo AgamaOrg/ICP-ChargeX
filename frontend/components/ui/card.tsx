@@ -7,5 +7,5 @@ type CardProps = HTMLAttributes<HTMLElement> & {
 
 export function Card({ as: Tag = "section", variant = "default", className = "", ...rest }: CardProps) {
   const surface = variant === "muted" ? "bg-surface-muted" : "bg-surface shadow-card";
-  return <Tag className={`rounded-lg p-4 ${surface} ${className}`} {...rest} />;
+  return <Tag className={`rounded-xl p-5 ${surface} ${className}`} {...rest} />;
 }

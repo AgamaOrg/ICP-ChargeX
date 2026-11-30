@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRef, useState, type ChangeEvent, type FormEvent } from "react";
-import { Button } from "@/components/ui/button";
+import { Button, buttonClass } from "@/components/ui/button";
 import { TextField } from "@/components/ui/text-field";
 import { useSignupRequest } from "../hooks/use-auth-request";
 import type { FieldErrors, SignupInput } from "../types";
@@ -55,7 +55,7 @@ export function SignupForm() {
         </p>
         <Link
           href="/"
-          className="inline-flex h-12 items-center justify-center rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+          className={buttonClass("primary")}
         >
           Log in
         </Link>

@@ -11,8 +11,8 @@ type AuthProps = {
 
 const COPY: Record<AuthMode, { title: string; subtitle: string; prompt: string; link: string; href: string }> = {
   login: {
-    title: "Log in",
-    subtitle: "Lease a battery and keep track of your charge.",
+    title: "Welcome back",
+    subtitle: "Log in to rent a battery and check your charge.",
     prompt: "New to ChargeX?",
     link: "Create an account",
     href: "/signup",
@@ -30,17 +30,20 @@ export default function Auth({ mode }: AuthProps) {
   const copy = COPY[mode];
 
   return (
-    <main className="flex flex-1 flex-col items-center justify-center bg-linear-to-b from-primary-soft/70 via-canvas to-canvas px-4 py-8">
-      <div className="flex w-full max-w-md flex-col gap-6">
-        <header className="flex flex-col gap-1">
-          <div className="mb-6">
-            <Logo size="md" tagline />
-          </div>
-          <h1 className="text-2xl font-semibold text-ink">{copy.title}</h1>
-          <p className="text-base text-ink-muted">{copy.subtitle}</p>
-        </header>
+    <main className="flex flex-1 flex-col bg-canvas">
+      {/* Logo only. White text on this green fails contrast. */}
+      <div className="flex justify-center rounded-b-xl bg-brand-green px-4 pt-12 pb-20 sm:pt-16 sm:pb-24">
+        <Logo size="lg" reversed />
+      </div>
 
-        <section aria-label={copy.title} className="rounded-lg bg-surface p-4 shadow-card sm:p-6">
+      <div className="mx-auto -mt-12 flex w-full max-w-md flex-col gap-6 px-4 pb-8">
+        <section aria-labelledby="auth-title" className="flex flex-col gap-6 rounded-xl bg-surface p-5 shadow-card sm:p-7">
+          <header className="flex flex-col gap-1">
+            <h1 id="auth-title" className="text-3xl font-semibold tracking-tight text-ink">
+              {copy.title}
+            </h1>
+            <p className="text-base text-ink-muted">{copy.subtitle}</p>
+          </header>
           {mode === "login" ? <LoginForm demoAccounts={mockDemoAccounts} /> : <SignupForm />}
         </section>
 
@@ -48,7 +51,7 @@ export default function Auth({ mode }: AuthProps) {
           {copy.prompt}{" "}
           <Link
             href={copy.href}
-            className="inline-flex min-h-11 items-center rounded-sm font-medium text-ink underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+            className="inline-flex min-h-11 items-center rounded-sm font-semibold text-primary underline underline-offset-4"
           >
             {copy.link}
           </Link>

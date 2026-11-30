@@ -57,7 +57,7 @@ export function BranchMap({ stocks, selectedCode, onSelect }: BranchMapProps) {
                   onClick={() => onSelect(branch.code)}
                   aria-pressed={selected}
                   aria-label={`${branch.name}, ${ready} ready`}
-                  className={`flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-full px-3 text-base font-semibold whitespace-nowrap shadow-card focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus ${selected ? "bg-primary text-primary-foreground" : "bg-surface text-ink"}`}
+                  className={`flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-full px-3 text-base font-semibold whitespace-nowrap shadow-card ${selected ? "bg-primary text-primary-foreground" : "bg-surface text-ink"}`}
                 >
                   {/* Letter only: full names overlap at this zoom. The label and the card below give the name. */}
                   {branch.code}

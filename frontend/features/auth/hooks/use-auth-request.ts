@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useLayoutEffect, useState } from "react";
 import { simulateLogin, simulateSignup } from "../data/mock";
 import type { AuthResult, LoginInput, SignupInput, SubmitState } from "../types";
 
@@ -6,6 +6,9 @@ import type { AuthResult, LoginInput, SignupInput, SubmitState } from "../types"
 // in a real adapter later only changes this file.
 function useAuthRequest<T>(request: (input: T) => Promise<AuthResult>) {
   const [state, setState] = useState<SubmitState>({ status: "idle" });
+
+  // Next keeps this page alive after login. Reset it, or the button is stuck loading after logout.
+  useLayoutEffect(() => () => setState({ status: "idle" }), []);
 
   async function submit(input: T): Promise<AuthResult | undefined> {
     if (state.status === "submitting") return undefined;

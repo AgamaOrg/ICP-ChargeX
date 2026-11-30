@@ -1,8 +1,8 @@
 # Design Direction
 
-**Status:** direction approved. Brand palette and logo approved (Figma file "chargex", 2026-10-29) and applied in `app/globals.css`.
+**Status:** direction approved. Green palette and logo from the ChargeX logo sheet (2026-11-30) applied in `app/globals.css` and `components/common/logo.tsx`.
 **Read first:** [`rules.md`](./rules.md) · [`architecture.md`](./architecture.md).
-**Last updated:** 2026-10-29
+**Last updated:** 2026-11-30 (shortcuts under Kuri, wave on every visit, §8.1, §8.8; sheet open/close motion, §10; menu help + settings, Kuri chat, talk move, §3, §8.1; header menu, §3; charge switch, §8.1; Kuri mint card and random tips, §4.3, §8.1; brighter brand-green for Kuri band, centre nav button and auth band; login redesign, §8.9; green palette and new logo, §2, §4.3 to §4.5; Kuri speech bubble, §8.1; Kuri banner shared with admin and temporary Charge button, §8.1, §8.8; home layout pass, §6, §8.1, §8.8; soft-surface restyle, §1 and §3; shared focus ring, §11)
 
 ---
 
@@ -14,6 +14,8 @@ We are borrowing the *approach*, not the brand:
 
 - ✅ Card-based home, quick-action grid, bottom navigation, one primary action per screen.
 - ❌ GCash's blue palette, logo, icon set, copy, or exact layouts.
+
+Surface style (2026-11-29) follows the feel of the Tarsi budgeting app: white cards with big radii on the soft canvas, small uppercase card labels, bold numbers, pill controls, a floating pill nav, icons in soft rounded chips, and light status tints. Feel only: no Tarsi assets, colours, copy, or mascot. ChargeX's own mascot is **Kuri**, a pixel battery (§8.1); it appears in the banner on the rider home and the admin home, nowhere else.
 
 A first-time user should be able to lease a battery without reading instructions. If a screen needs a paragraph to explain itself, the screen is wrong.
 
@@ -32,7 +34,7 @@ A first-time user should be able to lease a battery without reading instructions
 
 1. **One primary action per screen.** Everything else is secondary or tertiary.
 2. **Show the number that matters.** Charge, price, time remaining — large and unambiguous.
-3. **Calm surfaces.** Off-white canvas, white cards, one accent (deep teal). The brand gradient appears only where §4.4 allows it; no other decorative gradients or illustrations.
+3. **Calm surfaces.** Off-white canvas, white cards, one accent (deep green). The brand gradient appears only where §4.4 allows it; no other decorative gradients or illustrations.
 4. **Progressive disclosure.** Summary first; details in a sheet or a dedicated screen.
 5. **Touch first.** 44px minimum targets, thumb-reachable primary actions, bottom navigation.
 6. **States are designed.** Loading, empty, error, and success are part of the screen, not an afterthought.
@@ -47,8 +49,9 @@ Mobile-first, single column. The desktop layout is the same column, centered —
 
 ```
 ┌─────────────────────────────┐
-│ [▣] Good morning,  🔔 Log out│  teal band (home: tall, card overlaps)
-│     Alex                    │
+│ (▣)            (🔔) (Log out)│  on the canvas, round chips
+│ WEDNESDAY, OCTOBER 28       │  date: small caps label
+│ Good morning, Alex          │  greeting 30px, name bold
 ├─────────────────────────────┤
 │                             │
 │   ┌─────────────────────┐   │
@@ -67,16 +70,17 @@ Mobile-first, single column. The desktop layout is the same column, centered —
 │   └─────────────────────┘   │
 │                             │
 ├─────────────────────────────┤
-│ Home  ( ⚡ Find )  My leases │  bottom nav, raised centre action
+│ ((Home)) ( ⚡ )  My leases    │  floating pill nav, active = filled pill
 └─────────────────────────────┘
 ```
 
 Rules:
 
 - Content width `max-w-md` (~448px) centered on larger screens; page background stays visible outside it.
-- Header: 56px, title or greeting on the left, at most two icon actions on the right. The home screen puts the small brand tile (§4.5) before the greeting; inner screens show a back link instead.
-- Bottom nav: 3–5 items, icon + label, active item uses the accent color plus a filled icon. Never hide primary navigation behind a hamburger on mobile. Wallet-style: the main action is a raised round button in the centre (rider: **Find battery**; admin: **Rent out**). The rider nav has three items on purpose.
-- Headers: the home screen uses the tall teal band (`components/common/brand-header.tsx`) with the summary card overlapping it; inner screens use the short band (`components/common/page-header.tsx`). Log out sits in the home header.
+- Headers sit on the canvas, not on a coloured band. Home (`components/common/brand-header.tsx`): the app icon on the left and round chips on the right: the bell (rider only) and a menu button. The menu (`components/common/header-menu.tsx`, owner request 2026-11-30: the header felt crowded) slides in from the right (`<Sheet side="right">`) with the name and role, **Help → Customer service** (opens the Kuri chat), **Settings** (Notifications, Kuri's tips, Sounds: preview switches held in memory, labelled "Preview only", marked `shortcut:`), **Log out**, and the demo note. It holds account actions only; navigation stays in the bottom nav.
+- **Customer service chat** (`components/common/kuri-chat.tsx`, owner request 2026-11-30): a bottom sheet. No on-screen demo note (owner, 2026-11-30); the simulation is labelled in code comments instead (`rules.md` §4). Kuri greets the user, suggested questions show as chips until the first message, and replies come after a short "Kuri is typing…" pause. Answers are keyword matches over a fixed list (`lib/mock/kuri-support.ts`, `shortcut:`); anything else gets the hand-off line "Please wait, someone from the ChargeX team will get back to you shortly." Kuri (56px) sits next to the message box and plays his talk move while a reply is new. Closing the chat returns focus to the menu chip. No charge pill in the header: charge shows in Kuri and **My battery**. Below the chips: the date as a small uppercase label and a 30px greeting with the name in bold. The date follows the demo clock (`MOCK_NOW_ISO`), not the device clock. Inner rider screens (`components/common/page-header.tsx`): optional round back chip and a 24px bold title, sticky on the canvas. Admin inner tabs reuse the home header without the date.
+- Bottom nav: 3–5 items, icon + label, floating as a white pill 12px above the screen edge. The active item is a filled `primary-soft` pill with `primary` text. Never hide primary navigation behind a hamburger on mobile. The main action is a raised round `brand-green` button in the centre with a white icon (rider: **Find battery**; admin: **Rent out**); its label sits below on white in `primary`. The rider nav has three items on purpose.
+- Page bottom padding clears the floating nav (`pb-[calc(6.5rem+env(safe-area-inset-bottom))]`; admin 7rem).
 - Safe-area padding at the bottom (`pb-[env(safe-area-inset-bottom)]`).
 - No nested scroll containers. The page scrolls; sheets scroll internally.
 - Sheets/modals: slide up from the bottom on mobile, centered dialog on desktop.
@@ -100,8 +104,8 @@ Components use the token names below, never raw values. Values live in `:root` i
 | `--color-primary` | `bg-primary` / `text-primary` | The one accent: primary action, active nav |
 | `--color-primary-foreground` | `text-primary-foreground` | Text/icons on primary |
 | `--color-primary-soft` | `bg-primary-soft` | Selected states, subtle accent fills |
-| `--color-brand-green` | `from-brand-green`, `bg-brand-green` | Brand accent: logo, gradients, chart fills. Never text on light surfaces |
-| `--color-brand-blue` | `to-brand-blue` | Brand accent: logo gradient end. Never text on light surfaces |
+| `--color-brand-green` | `to-brand-green`, `fill-brand-green`, `text-brand-green` | Brand accent: app icon, wordmark "x", gradients, chart fills. Never body text |
+| `--color-brand-lime` | `fill-brand-lime` | Kuri lime: small accents inside Kuri, and the "x" of the reversed wordmark. Never on light surfaces |
 | `--color-success` / `-soft` | `text-success` / `bg-success-soft` | Charged, active, paid |
 | `--color-warning` / `-soft` | `text-warning` / `bg-warning-soft` | Low charge, ending soon |
 | `--color-danger` / `-soft` | `text-danger` / `bg-danger-soft` | Fault, overdue, destructive |
@@ -115,8 +119,8 @@ Components use the token names below, never raw values. Values live in `:root` i
 | --- | --- |
 | `--radius-sm` | Inputs, small chips |
 | `--radius-md` | Buttons, list rows |
-| `--radius-lg` | Cards |
-| `--radius-xl` | Sheets, hero cards |
+| `--radius-lg` | Inner panels, list-row tints, icon chips, branch tiles |
+| `--radius-xl` | Cards, sheets |
 | `--radius-full` | Pills, avatars |
 | `--shadow-card` | Resting card elevation (subtle) |
 | `--shadow-sheet` | Sheets, sticky bars |
@@ -131,91 +135,92 @@ Rules:
 
 ### 4.3 Brand palette
 
-Six colours from the brand sheet. Everything else is derived from them.
+Five colours plus white from the logo sheet (owner, 2026-11-30; replaces the 2026-10-29 teal palette). Everything else is derived from them.
 
-| Swatch | Hex | Meaning | Token(s) |
-| --- | --- | --- | --- |
-| Deep Teal | `#0F4C4C` | Trust, stability, technology | `primary`, wordmark |
-| Green | `#2EAD7F` | Sustainability, growth, renewal | `brand-green` |
-| Blue Teal | `#5DA9C8` | Innovation, connectivity, progress | `brand-blue` |
-| Mint | `#D6EDE2` | Clean energy, balance, future | `primary-soft` |
-| Charcoal | `#2B3640` | Clarity, professionalism, focus | `ink` |
-| Off White | `#F7FAF7` | Simplicity, space, clean design | `canvas` |
+| Swatch | Hex | Token(s) |
+| --- | --- | --- |
+| ChargeX green | `#16A34A` | `brand-green`: app icon tile, wordmark "x", gradient end, centre nav button, auth top band |
+| Deep green | `#0F7A3C` | `primary`, wordmark "charge" |
+| Kuri lime | `#72DC7C` | `brand-lime`: Kuri's bolt and sweat drop, reversed wordmark "x" |
+| Mint | `#EAF8EE` | `primary-soft`: selected states, soft fills, Kuri card |
+| Text green | `#0B3D22` | `ink` |
+| White | `#FFFFFF` | `surface`, `primary-foreground` |
 
 Derived values (all in `app/globals.css`):
 
 | Token | Value | Why |
 | --- | --- | --- |
-| `surface` | `#FFFFFF` | Cards sit one step above the off-white canvas |
-| `surface-muted` | `#EEF4F1` | Mint-tinted inset: skeletons, meter tracks, hovers |
-| `line` | `#D9E4DF` | Mint-tinted divider |
-| `ink-muted` | `#56636D` | Lighter charcoal; 5.9:1 on canvas |
-| `primary-foreground` | `#FFFFFF` | 9.7:1 on deep teal |
-| `success` / `-soft` | `#1A7A57` / `#DDF2E8` | Darker brand green so status text passes AA |
-| `warning` / `-soft` | `#9A5B0B` / `#FDF1DC` | Amber, warm enough to stand apart from the greens |
-| `danger` / `-soft` | `#B42318` / `#FDE7E4` | Red, clearly apart from every brand hue |
-| `info` / `-soft` | `#1E6A8A` / `#E2F0F6` | Darker blue teal so text passes AA |
-| `focus` | `#2B7FA3` | Blue teal, 4.3:1 on canvas (3:1 needed) |
-| `overlay` | `rgb(15 38 41 / 0.55)` | Deep-teal scrim |
-| `shadow-card`, `shadow-sheet` | Teal-tinted, low opacity | Shadows pick up the brand instead of grey |
+| `canvas` | `#F6FBF7` | Off-white with a green tint; cards sit one step above it |
+| `surface-muted` | `#EEF5F0` | Mint-tinted inset: skeletons, meter tracks, hovers |
+| `line` | `#D3E6D9` | Mint-tinted divider |
+| `ink-muted` | `#4B6355` | The logo sheet's caption grey-green; 6.2:1 on canvas |
+| `success` / `-soft` | `#13703A` / `#DCF5E3` | Darker than the brand green so status text passes AA |
+| `warning` / `-soft` | `#9A5B0B` / `#FDF1DC` | Amber, unchanged |
+| `danger` / `-soft` | `#B42318` / `#FDE7E4` | Red, unchanged |
+| `info` / `-soft` | `#1E6A8A` / `#E2F0F6` | Neutral blue, unchanged; not a brand colour |
+| `focus` | `#2B7FA3` | Blue, unchanged, so the ring stands apart from green buttons; 4.3:1 on canvas (3:1 needed) |
+| `overlay` | `rgb(11 61 34 / 0.55)` | Text-green scrim |
+| `shadow-card`, `shadow-sheet` | Text-green tint, low opacity | Shadows pick up the brand instead of grey |
 
 Contrast checks (WCAG 2.2):
 
 | Pair | Ratio | Needed |
 | --- | --- | --- |
-| `ink` on `canvas` | 11.7:1 | 4.5:1 |
-| `ink-muted` on `surface` | 6.2:1 | 4.5:1 |
-| `primary-foreground` on `primary` | 9.7:1 | 4.5:1 |
-| `primary` on `primary-soft` | 7.9:1 | 4.5:1 |
-| `success` on `success-soft` | 4.5:1 | 4.5:1 |
+| `ink` on `canvas` | 11.8:1 | 4.5:1 |
+| `ink-muted` on `surface` | 6.5:1 | 4.5:1 |
+| `primary-foreground` on `primary` | 5.4:1 | 4.5:1 |
+| `primary` on `surface` | 5.4:1 | 4.5:1 |
+| `primary` on `primary-soft` | 4.95:1 | 4.5:1 |
+| `success` on `success-soft` | 5.35:1 | 4.5:1 |
 | `info` on `info-soft` | 5.2:1 | 4.5:1 |
-| `warning` on `warning-soft` | 4.9:1 | 4.5:1 |
-| `danger` on `danger-soft` | 5.6:1 | 4.5:1 |
-| `brand-green` on white | 2.8:1 | Fails for text: fills and logo only |
-| `brand-blue` on white | 2.6:1 | Fails for text: fills and logo only |
+| `warning` on `warning-soft` | 4.85:1 | 4.5:1 |
+| `danger` on `danger-soft` | 5.55:1 | 4.5:1 |
+| `brand-green` on white | 3.3:1 | Large bold text (wordmark) and graphics only |
+| `brand-lime` on white | 1.7:1 | Never on light surfaces |
 
 Rules:
 
-- **Brand green and blue teal are never text colours on light surfaces.** Use them for fills, gradients, and the logo.
-- Success is a darker green than the brand green and always comes with a pill label and glyph. Never use `success` as decoration.
-- Deep teal (`primary`) stays the single main action and the active nav item.
+- **Brand green is never body text.** It is for the app icon, the wordmark "x" (large bold, 3:1 is enough), fills, and gradients. Lime is only for small accents inside Kuri and the reversed wordmark "x".
+- White text goes on `primary` (deep green), never on `brand-green` (3.3:1). White icons and the logo on `brand-green` are fine (graphics need 3:1).
+- The centre nav button and the auth top band use `brand-green`, not deep green (owner, 2026-11-30: deep green read as dull). The Kuri banner is a mint card, not a full-bleed green band: the band felt overwhelming and Kuri's green body blended into it.
+- Success is darker than the brand green and always comes with a pill label and glyph. Never use `success` as decoration.
+- Deep green (`primary`) stays the single main action and the active nav item.
 
 ### 4.4 Brand gradient
 
-Deep teal → green, echoing the swoosh in the logo. Use it only in these places:
+Deep green to ChargeX green. Use it only in these places:
 
 | Where | Classes |
 | --- | --- |
 | Charge meter fill above 20% (`components/ui/battery-meter.tsx`) | `bg-linear-to-r from-primary to-brand-green` |
+| Today's bar in the rider "Last 7 days" card (`energy-cards.tsx`); other days `primary-soft` | `bg-linear-to-t from-primary to-brand-green` |
 | Chart bars (`trading-summary.tsx`, `usage-chart.tsx`) | `bg-linear-to-t from-primary to-brand-green` |
-| The "X" of the wordmark | `from-brand-green to-brand-blue`, clipped to the text |
-| Auth screen background wash | `bg-linear-to-b from-primary-soft/70 via-canvas to-canvas` |
 
 At 20% charge or less the meter switches to solid `warning`. Do not put the gradient on buttons, cards, or headers.
 
 ### 4.5 Logo
 
-Source: the "Logo variations" and lockup sheets in the Figma file. Implemented in `components/common/logo.tsx`; files in `public/brand/`.
+Source: the ChargeX logo sheet (2026-11-30): a C drawn as a return arrow around a bolt (charge, swap, return), on a green rounded tile. One component, `components/common/logo.tsx`, draws it as inline SVG with token classes. `app/icon.svg` and `app/apple-icon.png` carry the same drawing for the browser.
 
-| Variation | Component | Asset | Use it for |
-| --- | --- | --- | --- |
-| Primary lockup: colour mark + "CHARGEX" wordmark | `<Logo />` with `size="sm"`, `"md"` or `"lg"` | `chargex-mark.png` + live text | Login, sign-up, brand moments on light surfaces |
-| Lockup with tagline | `<Logo tagline />` | Same | Auth screens. Tagline: "Decentralized power, distributed purpose" |
-| Colour mark | `<Logo variant="mark" />` | `chargex-mark.png` (512px, transparent) | Light surfaces with little room |
-| Dark app tile: light mark on deep teal | `<Logo variant="tile" />` | `chargex-tile-dark.png` (256px, rounded corners built in) | Home header, small sizes, a future app icon or favicon |
-| Light app tile: colour mark on an off-white tile | Not built yet | Colour mark on `bg-surface` | Add when a splash screen or store listing needs it |
-| Single-colour deep teal mark | Not built yet | — | Add for print or one-colour contexts |
+| Variation | Component / file | Use it for |
+| --- | --- | --- |
+| App icon: white symbol on the `brand-green` tile | `<Logo variant="icon" />` (`sm` 44px, `md` 48px, `lg` 64px) | Top-left of the rider and admin home headers (`brand-header.tsx`) |
+| Lockup: app icon + "chargex" wordmark | `<Logo />` | Login and sign-up |
+| Lockup with tagline | `<Logo tagline />` | Auth screens. Tagline: "Battery rental for e-trikes" |
+| Favicon | `app/icon.svg` (Next.js file convention) | Browser tab |
+| Home-screen icon | `app/apple-icon.png` (180px, full-bleed; iOS rounds it) | iOS "Add to Home Screen" |
+| Reversed lockup: white symbol (no tile) + white "charge", lime "x" | `<Logo reversed />` | Auth top band on `brand-green` |
+| Stacked lockup, symbol alone | Not built | Add when a splash screen or print needs them |
 
-Wordmark: Geist Sans, extra-bold, uppercase, tight tracking, `text-primary`. The "X" uses the green → blue-teal gradient. The underlying text is "ChargeX", so screen readers say the name.
+Wordmark: lowercase "chargex", Geist Sans extra-bold, tight tracking. "charge" in `primary`, the "x" in `brand-green`. The logo sheet sets it in Plus Jakarta Sans; we keep Geist so no new font loads.
 
 Rules:
 
-- Do not recolour, stretch, rotate, or redraw the mark. Use the exported files.
-- Keep clear space of at least half the mark's height around the lockup.
-- Minimum sizes: mark 24px, tile 28px, lockup 120px wide.
-- The colour mark has a transparent inside and is drawn for light surfaces. On deep teal or busy backgrounds, use the tile.
-- Next to the visible word "ChargeX" the mark is decorative (`alt=""`). On its own it gets `alt="ChargeX"`.
-- The mark is a raster export from Figma. Swap in an SVG when design supplies one; the component API stays the same.
+- Do not recolour, stretch, rotate, or redraw the symbol. The SVG paths in `logo.tsx` and `app/icon.svg` must match the logo sheet.
+- Keep clear space of at least half the icon's height around the lockup.
+- Minimum sizes: icon 16px (favicon), lockup 120px wide.
+- Next to the visible wordmark the icon is decorative (`aria-hidden`). On its own it is `role="img"` with `aria-label="ChargeX"`.
+- `app/icon.svg` and the PNG hold hex values because they are standalone files; components never do.
 
 ---
 
@@ -234,7 +239,8 @@ Geist Sans only. No display font, no serif.
 
 Rules:
 
-- Sentence case everywhere. No ALL CAPS except 11px eyebrow labels, if ever needed.
+- Sentence case everywhere, with one exception: **card labels** (the name of a card's main number, e.g. "My battery", "Batteries out now", stat captions, kiosk names in tiles, the date in the home header) are 14px semibold uppercase, `tracking-wider`, `text-ink-muted`. They label a number; they are not kickers above a heading. Section headings ("Active leases", "Needs attention") stay sentence case, bold.
+- Big numbers (charge, counts, totals in rows) are bold (700).
 - Body text never below 13px; primary content 15–16px.
 - Numbers use tabular figures where alignment matters (lists, totals).
 - Maximum line length ~65 characters; no justified text.
@@ -247,7 +253,13 @@ Rules:
 - Base unit: **4px**. Prefer even Tailwind steps: `2` (8px), `3` (12px), `4` (16px), `6` (24px), `8` (32px).
 - Screen padding: 16px. Card padding: 16px. Gap between cards: 12–16px.
 - List row height: 56–64px. Button height: 48px (primary), 40px (secondary), 36px (tertiary/chip).
-- Card radius: `--radius-lg`; sheet top corners: `--radius-xl`.
+- Card radius: `--radius-xl`, card padding 20px; sheet top corners: `--radius-xl`.
+- Buttons, segmented controls, header chips, and "See all" links are pills (`rounded-full`). Segmented controls: `surface-muted` track, white selected thumb.
+- Icon chips (quick actions, admin shortcuts) are 48px soft rounded squares (`rounded-lg bg-primary-soft text-primary`).
+- Status tints: rows that need action get a light tint of their status (`STATUS_TINT` in `components/ui/status-pill.tsx`: late `danger-soft/60`, due soon `warning-soft/60`); calm rows stay white. The admin summary tints its Late / Due soon cells only when the count is above zero. The pill and text still carry the status.
+- **Stat pair row:** two white cards side by side, label + big number (admin: Out now | Ready; rider: Last 7 days bars | period totals, 2:3 split so the Day / Week / Month toggle fits at 360px).
+- **Tinted highlight card:** one full-width `rounded-xl` card in a soft tint with a white icon chip, a card label, a big duration, and the amount on the right. Rider: `primary-soft` "Bring back in" for the next lease that is not late. Admin: the most urgent rental, `danger-soft` "Late by" or `warning-soft` "Due back in". The whole card is the link/button.
+- **Grouped list card:** one card, section title + See all, then small bold uppercase group labels in a colour, rows with a 40px icon chip, amount or pill on the right, urgent rows tinted (`STATUS_TINT`). Group label colours: rider "Bring back" `primary`, "To pay" `info`; admin "Late (n)" `danger`, "Due soon (n)" `warning`. The label text always says what the group is.
 - One idea per card. Avoid cards inside cards.
 - Whitespace is the main design element — when in doubt, remove something.
 
@@ -259,7 +271,7 @@ Build these in `components/ui/` as they are needed, not all upfront.
 
 | Component | Variants / states |
 | --- | --- |
-| `Button` | primary, secondary, ghost, danger; sm/md/lg; loading, disabled |
+| `Button` | pill; primary, secondary (soft `surface-muted` fill), ghost, danger; loading, disabled; pressed scale 0.98. A `<Link>` that acts as a button uses `buttonClass(variant)` so it looks the same |
 | `IconButton` | with required `aria-label`; 44px hit area |
 | `Card` | default, interactive (whole-card link), muted |
 | `StatTile` | label, value, unit, trend, optional icon |
@@ -288,7 +300,7 @@ Component rules:
 
 ### 8.1 Main dashboard
 
-Current build (2026-10-30): teal band with "Good morning, Alex", bell, and Log out; **My battery** card overlapping the band (big charge %, meter, time to full, condition); round-icon shortcuts Map · Return · Pay · Track; Active leases with See all. The sketch below is the original plan.
+Current build (2026-11-29, layout pass): canvas header with the app icon top-left, bell and menu chips top-right, the date and "Good morning, **Alex**"; the **Kuri banner** (below); round-icon shortcuts Map · Return · Pay · Track, right under Kuri (owner, 2026-11-30); a two-card row: **Last 7 days** energy bars (today in the brand gradient) | **Today** charged / used kWh with a Day · Week · Month segmented toggle; a tinted **Bring back in** countdown card (next lease that is not late, cost on the right); the **Upcoming** grouped card ("Bring back": every open lease with its pill, late and due-soon tinted; "To pay": extra time on late leases, owed at the hourly price per started hour, paid on return); **My battery**. Energy is shown in kWh, not money: the dashboard never shows a payment as completed (§9) and trading earnings are paused. The sketch below is the original plan.
 
 ```
 Header: greeting + notification bell (unread count)
@@ -311,6 +323,28 @@ Energy trading
 └───────────────────────────────┘
 ```
 
+**Kuri banner** (`components/ui/kuri-banner.tsx`, drawing in `components/ui/kuri-sprite.ts`; the rider's move and tip are picked in `features/dashboard/components/live-battery.tsx`): a `primary-soft` (mint) card with the usual 16px side margins and `rounded-xl`, right under the greeting. Kuri sits at 96px on the left, inside the card and centred with the speech bubble. On the right, a white speech bubble (`shadow-card`, a tail on its left edge pointing at Kuri) holds "Kuri" in bold `primary`, a lightbulb button ("Another tip from Kuri"), and one short line.
+
+**Kuri's tips** (owner request, 2026-11-30): the status line below always shows first. When nothing is urgent (rider: battery not low or faulty; admin: nobody late or due soon), Kuri swaps it once, after 5 seconds, for a random canned tip. The lightbulb shows another random tip any time, and Kuri plays his talk move as he says it. Lists: `mockKuriTips` (`features/dashboard/data/mock.ts`) and `mockAdminKuriTips` (`features/admin/data/mock.ts`), marked `shortcut:` until Kuri's AI exists. Tips are practical riding or kiosk advice in Kuri's first-person voice, one or two short sentences, with the odd joke; never invented numbers about the user's own data. Kuri is a 48×48 pixel sprite drawn as SVG with stepped frames, not smooth tweens.
+
+| Battery | Move | Body | Tip |
+| --- | --- | --- | --- |
+| Charging | Charging (bolt, fills up, sparkles) | Amber → green as it fills | "Charging now. A full battery takes you farther." |
+| 20% or less, or fault | Low battery (tired, sweat drop) | Amber | "Your battery is low. Swap it at a kiosk soon." / fault line |
+| Otherwise | Wave once, then idle | Green | "Hi Alex, your battery is ready to go." |
+| No battery | Wave once, then idle | Green | "Hi Alex, I'm Kuri. Lease a battery and I'll keep an eye on it." |
+
+Rules:
+
+- Colours are token classes only: outline `ink`, body `brand-green` / `success` / `success-soft` (amber: `warning` tints at 20% or less, the same cut-off as the meter), metal `surface-muted` / `line` / `ink-muted`, bolt and sweat `brand-lime`. No hex in the sprite.
+- The sprite is decorative (`aria-hidden`); the tip text carries the status, so colour is never the only signal.
+- Under `prefers-reduced-motion` Kuri holds a single frame. Kuri waves hello every time the home screen shows, including after each login (owner, 2026-11-30; it resets when `cacheComponents` hides the page), whatever his status move; a talk that ends mid-wave lets the wave finish; idle loops are slow (6 fps with long holds) and never move the layout.
+- Kuri appears only in the banner on the rider home and the admin home (§8.8), and in the customer service chat (§3, owner request 2026-11-30). Do not add it to forms, money flows, inner tabs, or other sheets.
+- **Talk move** (`talk` in `kuri-sprite.ts`: open / smile / "o" / flat mouth with a small hand gesture, 8 fps). Kuri plays it whenever his line changes, for about as long as the line takes to read (45 ms a character, 1.2 to 4 s; `useKuriTalk` in `kuri-banner.tsx`), then returns to his status move. This covers the first tip, random tips, the lightbulb, and chat replies.
+- Kuri and **My battery** read one shared battery state (`features/dashboard/context/battery-context.tsx`).
+
+**Temporary charge switch** (owner request, 2026-11-30): the rider's battery starts **Idle** and never charges on its own. **Start charging** (secondary, full width, at the bottom of **My battery**) switches it to Charging; it then gains 1% a second (demo speed) until 100%, where it turns Idle and the button reads **Fully charged** (disabled). While charging the button reads **Stop charging**. It is disabled on a fault. The meter, the estimate line, and Kuri follow it together. It is mock only and marked `shortcut:` in `battery-status-card.tsx`; remove it when kiosk charging telemetry lands.
+
 ### 8.2 Available batteries (map + list)
 
 ```
@@ -331,7 +365,7 @@ Bottom card (selected battery)
 
 Map rules: never the only way to find a battery. A list view must always exist. Permission denied or map failure = list view, no dead end.
 
-Map styles (`features/battery-leasing/data/map-styles.ts`): **Color** (default, CARTO Voyager), **Dark** (CARTO Dark Matter), **Satellite** (Esri imagery with place labels). The picker sits top-left on the map, zoom buttons top-right (44px), attribution bottom-right. Pins are white discs with a status-coloured pin icon so they read on all three; the selected pin gets a deep teal ring and a text label. Panning needs two fingers or Ctrl so the page still scrolls.
+Map styles (`features/battery-leasing/data/map-styles.ts`): **Color** (default, CARTO Voyager), **Dark** (CARTO Dark Matter), **Satellite** (Esri imagery with place labels). The picker sits top-left on the map, zoom buttons top-right (44px), attribution bottom-right. Pins are white discs with a status-coloured pin icon so they read on all three; the selected pin gets a deep green ring and a text label. Panning needs two fingers or Ctrl so the page still scrolls.
 
 ### 8.3 Battery details
 
@@ -397,24 +431,32 @@ line "This is a demo. No money will be taken."
 
 ```
 ┌───────────────────────────────┐
-│ [■] Good morning,     Log out │  deep teal band (solid, no gradient)
-│     Rental admin              │
-│  ┌─────────────────────────┐  │
-│  │ Batteries out now       │  │  white summary card overlapping
-│  │ 7                       │  │  the band, like a balance card
-│  │ ┌─────┬─────────┬─────┐ │  │
-│  │ │2 Late│1 Due soon│4 Ready│ │
-│  └─────────────────────────┘  │
+│ (■)                 (Log out) │  canvas header, round chips
+│ WEDNESDAY, OCTOBER 28         │
+│ Good morning, Rental admin    │
 ├───────────────────────────────┤
-│ (Rentals)(Returned)(Batteries)(Map)  round icon shortcuts
-│ Needs attention        See all│  late + due soon, max 3
+│ ┌──────────┐ ┌──────────┐     │  stat pair row
+│ │ 6        │ │ 5        │     │
+│ │ OUT NOW  │ │ READY    │     │
+│ └──────────┘ └──────────┘     │
+│ [↩ LATE BY 12 hours  ₱300.00] │  tinted highlight: most urgent
+├───────────────────────────────┤
+│ [Rentals][Returned][Batteries][Map]  soft square icon chips
+│ Needs attention        See all│  grouped: LATE (n) / DUE SOON (n), max 3 rows, cost right
 │ Ready by branch        See all│  3-up grid, 0 ready in amber
 ├───────────────────────────────┤
-│ Home Rentals ( ⚡ ) Batteries Map │  raised centre: Rent out
+│ ((Home)) Rentals ( ⚡ ) Batteries Map │  floating pill nav, raised centre: Rent out
 └───────────────────────────────┘
 ```
 
-Borrowed from wallet apps: the coloured header band, the overlapping summary card, round shortcuts, and a raised centre action. Not borrowed: GCash's blue, logo, icons, or copy. The raised **Rent out** button is the single primary action; success messages show as a dark toast above the nav and hide after 5 seconds. Inner tabs (Rentals, Batteries, Map) use a shorter band with the tab name as the title.
+Same shell as the rider home (§3): canvas header with date and greeting, icon-chip shortcuts right under Kuri (owner, 2026-11-30), stat pair row, tinted highlight card and grouped list (§6), floating pill nav with a raised centre action. Not borrowed: GCash's or Tarsi's colours, logos, icons, or copy. The raised **Rent out** button is the single primary action; success messages show as a dark toast above the nav and hide after 5 seconds. Inner tabs (Rentals, Batteries, Map) use the same header with the tab name as the bold title and no date.
+
+The admin home shows the same **Kuri banner** (§8.1) under the greeting, waving then idle, with one line from the rental data, most pressing first: "2 riders are late. Call them first." → "1 battery is due back soon. Keep a slot free." → "Everyone is on time. 5 batteries are ready to rent." It is hidden while loading and on error.
+
+
+### 8.9 Login and sign-up
+
+`features/auth/auth.tsx` (2026-11-30): a `brand-green` top band (rounded bottom) holds the reversed lockup and nothing else, since white text on `brand-green` fails AA. A white card overlaps the band's bottom edge and holds the title ("Welcome back" / "Create your account"), a short subtitle, and the form. On login, the demo logins sit under the **Log in** button after an "Or try a demo login" divider: one bordered button per account (icon chip, role, email). Tapping one fills in the email and password; passwords are not shown. The sign-up link and the demo-only note sit below the card.
 
 ## 9. Content style
 
@@ -432,7 +474,7 @@ Borrowed from wallet apps: the coloured header band, the overlapping summary car
 ## 10. Motion
 
 - Duration 150–200ms, `ease-out` for entrances, `ease-in` for exits.
-- Sheets slide up + fade scrim; buttons get a pressed state, not a bounce.
+- Sheets slide up + fade scrim; buttons get a pressed state, not a bounce. All of it lives in `components/ui/sheet.tsx` (2026-11-30): 300ms ease-out on open **and** close (CSS `@starting-style` + `transition-behavior: allow-discrete`, no library). Bottom sheets rise from the bottom on phones and fade up 16px into the centre from `sm`; `side="right"` (the header menu) slides in from the right. The scrim fades between transparent and `overlay`. While closing, the sheet keeps showing its last content so it never slides out empty. New chat messages fade up 8px in 200ms.
 - Status changes (charge, lease state) cross-fade the value, not the whole card.
 - Skeletons may shimmer slowly; disable under `prefers-reduced-motion`.
 - No parallax, no auto-playing carousels, no attention-seeking loops.
@@ -443,7 +485,7 @@ Borrowed from wallet apps: the coloured header band, the overlapping summary car
 
 - Contrast: 4.5:1 for body text, 3:1 for large text and UI boundaries.
 - Never encode status in color alone — pill text + icon.
-- Focus ring: 2px `--color-focus` with 2px offset, on every focusable element.
+- Focus ring: 2px `--color-focus` with 2px offset, on every focusable element. It is one base rule (`:focus-visible` in `app/globals.css`), so components do not repeat focus classes; radio cards style their label with `has-focus-visible:`.
 - Touch targets 44×44px minimum; adjacent targets separated by at least 8px.
 - Dialogs: focus trap, `Escape` closes, focus returns to trigger, background inert.
 - Live updates (charge, notifications, payment result) announced politely via `aria-live`.

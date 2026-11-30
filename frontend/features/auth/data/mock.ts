@@ -27,7 +27,7 @@ export async function simulateLogin({ email, password }: LoginInput): Promise<Au
   if (!account || account.password !== password) {
     return {
       ok: false,
-      message: "That email and password don't match. Use one of the demo logins above.",
+      message: "That email and password don't match. Use one of the demo logins below.",
     };
   }
   return { ok: true, displayName: account.displayName, role: account.role };

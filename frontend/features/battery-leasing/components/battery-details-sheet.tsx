@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { BatteryMeter } from "@/components/ui/battery-meter";
-import { Button } from "@/components/ui/button";
+import { Button, buttonClass } from "@/components/ui/button";
 import { ErrorState } from "@/components/ui/error-state";
 import { Sheet } from "@/components/ui/sheet";
 import { LoadingRegion, Skeleton } from "@/components/ui/skeleton";
@@ -103,7 +103,7 @@ function DetailsFooter({ battery, available }: { battery: Battery; available: bo
       {available ? (
         <Link
           href={`/batteries/lease?battery=${battery.id}`}
-          className="inline-flex h-14 items-center justify-center rounded-md bg-primary px-4 text-lg font-semibold text-primary-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+          className={buttonClass("primary")}
         >
           Lease this battery
         </Link>

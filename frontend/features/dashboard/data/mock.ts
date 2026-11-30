@@ -1,6 +1,6 @@
 import { MOCK_NOW_MS, mockBatteries, mockLeases } from "@/lib/mock/fixtures";
 import type { Battery } from "@/lib/types/battery";
-import type { AppNotification, QuickActionsContext, TradingSummary } from "../types";
+import type { AppNotification, EnergyUsage, QuickActionsContext, TradingSummary } from "../types";
 
 const hoursAgo = (hours: number) => new Date(MOCK_NOW_MS - hours * 3_600_000).toISOString();
 const daysAgo = (days: number) => hoursAgo(days * 24);
@@ -8,7 +8,8 @@ const daysAgo = (days: number) => hoursAgo(days * 24);
 export const mockUserName = "Alex";
 
 /** The battery the demo user currently holds. */
-export const mockDashboardBattery: Battery | null = mockBatteries[0] ?? null;
+// Starts idle. It only charges after the rider taps Start charging.
+export const mockDashboardBattery: Battery | null = mockBatteries[0] ? { ...mockBatteries[0], status: "idle" } : null;
 
 export const mockDashboardLeases = mockLeases.filter((lease) => lease.status !== "completed");
 
@@ -20,6 +21,16 @@ export const mockQuickActionsContext: QuickActionsContext = (() => {
     overdueLeaseId: mockLeases.find((l) => l.status === "overdue")?.id ?? null,
   };
 })();
+
+/** Assumed shape (no telemetry contract yet): kWh per day, oldest first, today last. */
+export const mockEnergyUsage: EnergyUsage = {
+  last7Days: [2.1, 0, 3.4, 2.8, 4.2, 1.6, 3.1].map((usedKwh, i) => ({ dateIso: daysAgo(6 - i), usedKwh })),
+  totals: {
+    day: { usedKwh: 3.1, chargedKwh: 2.4 },
+    week: { usedKwh: 17.2, chargedKwh: 18.5 },
+    month: { usedKwh: 68.9, chargedKwh: 71.3 },
+  },
+};
 
 export const mockTradingSummary: TradingSummary = {
   earnedMinorUnits: 124_000,
@@ -106,21 +117,31 @@ export const mockIncomingNotification: AppNotification = {
   read: false,
 };
 
-/**
- * Advances the simulated battery by one tick. Randomness is passed in so the
- * first render never calls Math.random() (keeps hydration clean).
- */
-export function simulateTick(battery: Battery, stepRoll: number, faultRoll: number): Battery {
-  if (battery.status === "fault") return { ...battery, status: "charging" };
-  if (faultRoll < 0.02) return { ...battery, status: "fault" };
+/** Demo speed: +1% a second while charging. */
+export const CHARGE_TICK_MS = 1000;
 
-  const step = 0.1 + stepRoll * 0.4;
-  if (battery.status === "charging") {
-    const chargePercent = Math.min(100, battery.chargePercent + step);
-    return { ...battery, chargePercent, status: chargePercent >= 100 ? "idle" : "charging" };
-  }
-  if (battery.status === "in-use") {
-    return { ...battery, chargePercent: Math.max(0, battery.chargePercent - step) };
-  }
-  return battery;
+/** A faulty or full battery won't start charging. */
+export function startCharging(battery: Battery): Battery {
+  if (battery.status === "fault" || battery.chargePercent >= 100) return battery;
+  return { ...battery, status: "charging" };
 }
+
+/** Adds 1% while charging, stops at 100%. */
+export function chargeTick(battery: Battery): Battery {
+  if (battery.status !== "charging") return battery;
+  const chargePercent = Math.min(100, battery.chargePercent + 1);
+  return { ...battery, chargePercent, status: chargePercent >= 100 ? "idle" : "charging" };
+}
+
+/** shortcut: Kuri's rider tips are a fixed list, swap for real insights once telemetry exists. */
+export const mockKuriTips = [
+  "Hills drain me fastest. Swap before you drop under 20%.",
+  "Ease off the throttle early and coast. I last longer that way.",
+  "I don't like the heat. Park me in the shade when you can.",
+  "Full tyres roll easier, so your charge goes farther.",
+  "Carrying a heavy load? Plan a swap on long trips.",
+  "Rainy day? Keep my cover shut and I'll stay happy.",
+  "Bring me back on time and there's no extra hourly charge.",
+  "Hard starts use a lot of charge. Smooth starts, longer rides.",
+  "I'm 48 by 48 pixels and fully charged with good vibes.",
+] as const;

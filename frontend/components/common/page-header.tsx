@@ -11,22 +11,22 @@ type PageHeaderProps = {
 };
 
 /**
- * Inner-screen header: a short version of the home screen's teal band
- * (components/common/brand-header.tsx), so every screen reads as one app.
+ * Inner-screen header on the canvas: round back chip and a large title,
+ * matching the home header (components/common/brand-header.tsx).
  */
 export function PageHeader({ title, actions, backHref, backLabel = "Back" }: PageHeaderProps) {
   return (
-    <header className="sticky top-0 z-30 mb-4 flex min-h-16 items-center gap-2 rounded-b-xl bg-primary px-4 py-3 text-primary-foreground shadow-card">
+    <header className="sticky top-0 z-30 mb-2 flex min-h-16 items-center gap-3 bg-canvas px-4 pt-4 pb-3 text-ink">
       {backHref && (
         <Link
           href={backHref}
           aria-label={backLabel}
-          className="-ml-2 inline-flex size-11 items-center justify-center rounded-md hover:bg-primary-foreground/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-foreground"
+          className="inline-flex size-11 shrink-0 items-center justify-center rounded-full bg-surface shadow-card hover:bg-surface-muted"
         >
           <ChevronLeftIcon />
         </Link>
       )}
-      <h1 className="min-w-0 flex-1 truncate text-xl font-semibold">{title}</h1>
+      <h1 className="min-w-0 flex-1 truncate text-2xl font-bold tracking-tight">{title}</h1>
       {actions && <div className="flex items-center gap-1">{actions}</div>}
     </header>
   );

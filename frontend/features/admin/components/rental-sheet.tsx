@@ -1,4 +1,4 @@
-import { Button } from "@/components/ui/button";
+import { Button, buttonClass } from "@/components/ui/button";
 import { Sheet } from "@/components/ui/sheet";
 import { StatusPill } from "@/components/ui/status-pill";
 import { formatDateTime, formatMoney } from "@/lib/format";
@@ -27,7 +27,7 @@ export function RentalSheet({ rental, nowMs, onClose, onMarkReturned }: RentalSh
             <Button onClick={() => onMarkReturned(rental.id)}>Mark as returned</Button>
             <a
               href={`tel:${rental.riderPhone.replace(/\s/g, "")}`}
-              className="inline-flex h-12 items-center justify-center rounded-md border border-line bg-surface px-4 text-base font-semibold text-ink hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+              className={buttonClass("secondary")}
             >
               Call {rental.riderName.split(" ")[0]}
             </a>

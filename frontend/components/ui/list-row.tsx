@@ -14,7 +14,7 @@ type ListRowProps = {
 };
 
 const ROW =
-  "flex min-h-16 w-full items-center gap-3 rounded-md px-3 py-2 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus";
+  "flex min-h-16 w-full items-center gap-3 rounded-lg px-3 py-2 text-left";
 
 export function ListRow({ title, subtitle, leading, trailing, href, onClick, selected }: ListRowProps) {
   const interactive = Boolean(href || onClick);

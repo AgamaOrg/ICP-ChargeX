@@ -13,6 +13,15 @@ const TONE_CLASSES: Record<StatusTone, string> = {
   neutral: "bg-surface-muted text-ink-muted",
 };
 
+/** Light row tint for items that need attention; calm tones stay untinted. */
+export const STATUS_TINT: Record<StatusTone, string> = {
+  success: "",
+  warning: "rounded-lg bg-warning-soft/60",
+  danger: "rounded-lg bg-danger-soft/60",
+  info: "",
+  neutral: "",
+};
+
 // A glyph per tone so status never relies on color alone.
 const TONE_GLYPH: Record<StatusTone, string> = {
   success: "●",

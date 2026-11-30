@@ -26,9 +26,9 @@ export function AdminNav({ view, onRentOut }: AdminNavProps) {
   return (
     <nav
       aria-label="Admin"
-      className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-surface pb-[env(safe-area-inset-bottom)]"
+      className="fixed inset-x-0 bottom-0 z-40 px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))]"
     >
-      <ul className="mx-auto grid h-16 max-w-md grid-cols-5">
+      <ul className="mx-auto grid h-16 max-w-md grid-cols-5 items-center gap-1 rounded-full bg-surface px-2 shadow-sheet">
         {LEFT.map((item) => (
           <NavItem key={item.view} item={item} active={item.view === view} />
         ))}
@@ -36,9 +36,9 @@ export function AdminNav({ view, onRentOut }: AdminNavProps) {
           <button
             type="button"
             onClick={onRentOut}
-            className="-mt-6 flex flex-col items-center gap-0.5 text-xs font-semibold text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+            className="-mt-6 flex flex-col items-center gap-0.5 text-xs font-semibold text-primary"
           >
-            <span className="flex size-14 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-sheet ring-4 ring-surface">
+            <span className="flex size-14 items-center justify-center rounded-full bg-brand-green text-primary-foreground shadow-sheet ring-4 ring-surface">
               <BoltIcon className="size-7" />
             </span>
             Rent out
@@ -60,9 +60,9 @@ function NavItem({ item, active }: { item: Item; active: boolean }) {
         href={viewHref(item.view)}
         scroll
         aria-current={active ? "page" : undefined}
-        className={`flex h-full flex-col items-center justify-center gap-0.5 text-xs font-semibold focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus ${active ? "text-primary" : "text-ink-muted"}`}
+        className={`flex h-12 flex-col items-center justify-center gap-0.5 rounded-full text-xs font-semibold transition-colors duration-150 ${active ? "bg-primary-soft text-primary" : "text-ink-muted hover:bg-surface-muted"}`}
       >
-        <Icon className={`size-6 ${active ? "fill-primary-soft" : ""}`} />
+        <Icon className="size-6" />
         {item.label}
       </Link>
     </li>
